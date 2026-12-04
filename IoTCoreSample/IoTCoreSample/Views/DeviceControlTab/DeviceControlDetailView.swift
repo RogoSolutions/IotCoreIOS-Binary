@@ -1488,14 +1488,13 @@ struct DeviceControlDetailView: View {
     private func executeStartWileDirectBle(handler: RGBIotDeviceCmdHandler) async throws -> String {
         let devId = parameterValues["devId"] ?? device.id
         return try await withCheckedThrowingContinuation { continuation in
-            handler.startWileDirectBle(devId: devId) { result in
+            let callback = SampleWileDirectBleCallback { result in
                 switch result {
-                case .success:
-                    continuation.resume(returning: "Wile Direct BLE started")
-                case .failure(let error):
-                    continuation.resume(throwing: error)
+                case .success(let text): continuation.resume(returning: text)
+                case .failure(let error): continuation.resume(throwing: error)
                 }
             }
+            handler.startWileDirectBle(devId: devId, callback: callback)
         }
     }
 
@@ -1770,5 +1769,19 @@ struct ResponseDataView: View {
 #Preview {
     NavigationView {
         Text("Preview requires actual IoTDevice from API")
+    }
+}
+
+/// Sample-app adapter: resolves once with the first terminal-ish event (connected / error).
+private final class SampleWileDirectBleCallback: IoTWileDirectBleCallback {
+    private var resolve: ((Result<String, Error>) -> Void)?
+    init(resolve: @escaping (Result<String, Error>) -> Void) { self.resolve = resolve }
+    private func finish(_ r: Result<String, Error>) { resolve?(r); resolve = nil }
+    func onDiscovering() { print("[WileDirect] discovering…") }
+    func onConnected() { finish(.success("Wile Direct BLE connected — requestScanWifi/requestConnectWifi now go over BLE")) }
+    func onDisconnected() { finish(.success("Wile Direct BLE disconnected")) }
+    func onError(errorCode: Int) {
+        finish(.failure(NSError(domain: "WileDirectBle", code: errorCode,
+                                userInfo: [NSLocalizedDescriptionKey: "startWileDirectBle error \(errorCode)"])))
     }
 }

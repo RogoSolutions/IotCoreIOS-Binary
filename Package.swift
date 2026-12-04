@@ -19,13 +19,13 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "IotCoreIOSBinary",
-            url: "https://github.com/RogoSolutions/IotCoreIOS-Binary/releases/download/0.0.39/IotCoreIOS-0.0.39.xcframework.zip",
-            checksum: "0e161e5ac3032f3c53bad66a7da84c7adb42c07af5f08804988108c5e02a5e20"
+            url: "https://github.com/RogoSolutions/IotCoreIOS-Binary/releases/download/0.0.40/IotCoreIOS-0.0.40.xcframework.zip",
+            checksum: "3cec41ac971535cb9469e0190fc02c377970acdc5f4d777687925ea9e2af01ea"
         ),
         .binaryTarget(
             name: "CocoaMQTTBinary",
-            url: "https://github.com/RogoSolutions/IotCoreIOS-Binary/releases/download/0.0.39/CocoaMQTT-0.0.39.xcframework.zip",
-            checksum: "d9474bcd4b7200a084c112b7f1d0a992cc0fafcf9626ca48713ca874a2c8d471"
+            url: "https://github.com/RogoSolutions/IotCoreIOS-Binary/releases/download/0.0.40/CocoaMQTT-0.0.40.xcframework.zip",
+            checksum: "e2541815f4a77b02bc16165f70f66c2952ace67cd6d1b53d5a55c07403184415"
         ),
         .target(
             name: "IotCoreIOSWrapper",
