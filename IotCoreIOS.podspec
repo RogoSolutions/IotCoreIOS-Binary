@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'IotCoreIOS'
-  s.version          = '0.0.44'
+  s.version          = '0.0.45'
   s.summary          = 'iOS SDK for IoT device management'
   s.description      = <<-DESC
     IotCoreIOS provides BLE discovery, WiFi provisioning, and multi-transport
