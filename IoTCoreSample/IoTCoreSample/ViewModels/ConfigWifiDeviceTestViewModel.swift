@@ -96,7 +96,7 @@ class ConfigWifiDeviceTestViewModel: ObservableObject {
                     if let productId = device.productId {
                         resultText += "🏷️ Product ID: \(productId)\n"
                     }
-                    resultText += "📊 Provision Status: \(provisionStatus == 0 ? "Unprovisioned" : "Provisioned")"
+                    resultText += "📊 Provision Status: \(Self.provisionStatusText(provisionStatus))"
 
                     self.lastResult = resultText
                     print("✅ Connected successfully - MAC: \(macAddr ?? "N/A"), ProductId: \(device.productId ?? "N/A")")
@@ -539,5 +539,20 @@ class ConfigWifiDeviceTestViewModel: ObservableObject {
                 }
             }
         )
+    }
+
+    // MARK: - Provision status label
+
+    /// Raw value + label for the `provisionStatus` reported by `connect(device:)`.
+    static func provisionStatusText(_ status: Int) -> String {
+        let label: String
+        switch status {
+        case 0: label = "Unprovisioned"
+        case 1: label = "Provisioned"
+        case 2: label = "Reprovision pending (call restoreProvisionedMode)"
+        case 0x10, 0x11: label = "Unprovisioned (variant)"
+        default: label = "Unknown"
+        }
+        return "\(status) (0x\(String(status, radix: 16, uppercase: true))) - \(label)"
     }
 }
