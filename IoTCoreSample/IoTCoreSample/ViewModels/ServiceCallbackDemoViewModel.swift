@@ -127,6 +127,13 @@ class ServiceCallbackDemoViewModel: ObservableObject {
                 Task { @MainActor [weak self] in
                     self?.handleDeviceStateReport(devId: devId, element: element, attrValueUpdate: attrValueUpdate)
                 }
+            },
+            onWileAccessStateReport: { [weak self] devId, routingId, element, attrValueUpdate in
+                // Shared device (WileAccess) — logged like a device state report.
+                Task { @MainActor [weak self] in
+                    self?.handleDeviceStateReport(devId: devId, element: element, attrValueUpdate: attrValueUpdate,
+                                                  routingId: routingId)
+                }
             }
             // Core 1.0.3.44+ removed onDeviceLogAttrReport — read logs via
             // getDeviceState / getLogAttrBlocks instead.
@@ -227,13 +234,17 @@ class ServiceCallbackDemoViewModel: ObservableObject {
         addEvent(event)
     }
 
-    private func handleDeviceStateReport(devId: String, element: Int, attrValueUpdate: [Int]) {
-        print("[ServiceCallback] Received device state report: devId=\(devId), element=\(element), attrs=\(attrValueUpdate)")
+    private func handleDeviceStateReport(devId: String, element: Int, attrValueUpdate: [Int], routingId: String? = nil) {
+        let source = routingId == nil ? "device state report" : "WileAccess state report"
+        print("[ServiceCallback] Received \(source): devId=\(devId), element=\(element), attrs=\(attrValueUpdate)")
 
-        let payload = """
+        var payload = """
         Element: \(element)
         Attr Values: \(attrValueUpdate)
         """
+        if let routingId = routingId {
+            payload += "\nWileAccess routing: \(routingId)"
+        }
 
         let event = ServiceCallbackEvent(
             type: .deviceStateReport,
