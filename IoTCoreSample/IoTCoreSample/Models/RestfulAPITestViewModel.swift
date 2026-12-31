@@ -159,6 +159,42 @@ class RestfulAPITestViewModel: ObservableObject {
         })
     }
 
+    // MARK: - WileAccess user information (0.0.54)
+
+    /// `getWileAccessUserInformation` (isInvitation == false) or
+    /// `getWileAccessInvitationUserInformation` (isInvitation == true). Empty input is
+    /// sent on purpose: the SDK answers with error code 70 without a request.
+    func getWileAccessUserInformation(id: String, userId: String, isInvitation: Bool) {
+        guard let sdk = IoTAppCore.current else {
+            showError("SDK not initialized")
+            return
+        }
+
+        isLoading = true
+        lastError = nil
+        lastResult = nil
+
+        let apiName = isInvitation ? "getWileAccessInvitationUserInformation" : "getWileAccessUserInformation"
+        let completion: RequestResultCallback<String> = { [weak self] result in
+            // Delivered on the main queue by the SDK.
+            Task { @MainActor in
+                guard let self = self else { return }
+                self.isLoading = false
+                switch result {
+                case .success(let json):
+                    self.handleSuccess(json, apiName: apiName)
+                case .failure(let errorCode):
+                    self.showError("\(apiName) failed (code \(errorCode))")
+                }
+            }
+        }
+        if isInvitation {
+            sdk.getWileAccessInvitationUserInformation(invitationId: id, userId: userId, completion: completion)
+        } else {
+            sdk.getWileAccessUserInformation(routingId: id, userId: userId, completion: completion)
+        }
+    }
+
     // MARK: - Custom API Call
 
     func callCustomAPI() {

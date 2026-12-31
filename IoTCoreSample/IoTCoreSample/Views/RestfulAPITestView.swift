@@ -12,6 +12,8 @@ struct RestfulAPITestView: View {
 
     @State private var deviceId = ""
     @State private var locationId = ""
+    @State private var wileAccessId = ""
+    @State private var wileAccessUserId = ""
 
     var body: some View {
         List {
@@ -23,6 +25,9 @@ struct RestfulAPITestView: View {
 
             // Get Location Devices Section
             getLocationDevicesSection
+
+            // WileAccess user information Section
+            wileAccessUserInformationSection
 
             // Custom API Section
             customAPISection
@@ -126,6 +131,44 @@ struct RestfulAPITestView: View {
             .disabled(locationId.isEmpty)
         } header: {
             Text("Get Location Devices")
+        }
+    }
+
+    // MARK: - WileAccess User Information Section
+
+    private var wileAccessUserInformationSection: some View {
+        Section {
+            TextField("Routing ID / Invitation ID", text: $wileAccessId)
+                .textFieldStyle(.roundedBorder)
+                .autocapitalization(.none)
+
+            TextField("User ID", text: $wileAccessUserId)
+                .textFieldStyle(.roundedBorder)
+                .autocapitalization(.none)
+
+            Button {
+                viewModel.getWileAccessUserInformation(id: wileAccessId, userId: wileAccessUserId,
+                                                       isInvitation: false)
+            } label: {
+                HStack {
+                    Image(systemName: "person.2")
+                    Text("Get User Information (routing)")
+                }
+            }
+
+            Button {
+                viewModel.getWileAccessUserInformation(id: wileAccessId, userId: wileAccessUserId,
+                                                       isInvitation: true)
+            } label: {
+                HStack {
+                    Image(systemName: "envelope")
+                    Text("Get User Information (invitation)")
+                }
+            }
+        } header: {
+            Text("WileAccess User Information")
+        } footer: {
+            Text("The answer is remembered per user until sign-out. Empty input returns code 70.")
         }
     }
 
